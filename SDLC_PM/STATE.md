@@ -23,6 +23,8 @@
 | P017 | ✅ | Revue de Mathilde (2026-11-17) : VETO sur 2 bloquants, correctifs, contre-revue, puis **VALIDÉ, veto entièrement levé** (détail ci-dessous) |
 | P018 | ✅ | fumée : Mermaid, Graphviz, MathJax rendus ; page d'impression |
 | P019 | ✅ | build : bibliothèques copiées ; aperçu hors réseau |
+| P020 | ✅ | fumée 43/43 (bouton plein écran) ; unitaires À propos et licences |
+| P021 | ✅ | dépôt public https://github.com/JYHemlin4812/WinDown (commits 80c14dd → 9aa40d7) ; clone propre 72/72 et fumée 43/43 |
 
 ## Revue qualité (Mathilde, 2026-11-17) : VETO, puis correctifs
 
@@ -43,4 +45,4 @@
 
 Après correctifs : `pnpm test` 68/68 ; fumée 42/42 en développement et sur l'exécutable empaqueté ; gate AQ PASS. Verdict final de Mathilde : **VALIDÉ** (reste 5.2, assumé).
 
-Aucun commit, aucune publication, aucune modification du PATH ou du registre de l'utilisateur.
+Publié le 2026-11-17 sur demande de JYH (dépôt public, sans les fichiers Mou). Aucune modification du PATH ou du registre de l'utilisateur.

@@ -119,3 +119,15 @@ Le build copie les bibliothèques ; l'aperçu les charge par `windown-preview://
 ## Non couvert
 
 - Boîte d'impression du système, sélecteur de polices système, Windows 10, écran très haute densité, autre disposition de clavier, lecteur d'écran, gros fichiers.
+
+### T020:P020 — Plein écran, À propos, licences
+**Status**: ✅
+**Level**: fumée (bouton à droite, entre et sort du plein écran) + unitaires (À propos fr/en, texte MIT de MacDown intact, avis dans LICENSE et le paquet).
+**RED**: characterization.
+Fumée 43/43 ; `pnpm test` 72/72.
+
+### T021:P021 — Publication et clone propre
+**Status**: ✅
+**Level**: clone du dépôt dans un dossier temporaire : `pnpm install --frozen-lockfile`, build, tests, fumée.
+**RED**: observed : pnpm 12 ignorait le champ `pnpm` de package.json (install en échec) ; binaire Electron absent ; deux tests sensibles aux fins de ligne. Corrigés.
+Clone : 72/72 tests, fumée 43/43 ; arbre GitHub sans fichier Mou ni node_modules.

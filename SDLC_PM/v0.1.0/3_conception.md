@@ -176,3 +176,23 @@ Pilotage de la vraie fenêtre en profil jetable ; captures ; mode `--packaged`.
 - **Status**: ✅
 - **Size**: M
 Relecture indépendante (nestor-qualite) ; correctifs ; nouvelle exécution des tests et de l'essai de fumée.
+
+## Wave 8
+
+#### P020:A008 — Bouton plein écran, À propos « Version Windows JYH 2026 », licences et attributions
+- **wave**: 8
+- **Depends on**: P017
+- **Target files**: src/renderer/toolbar.js, src/main/main.js, src/main/menu.js, src/shared/i18n.js, LICENSE, resources/LICENSE-MacDown.txt, resources/licences.md
+- **Status**: ✅
+- **Size**: S
+Demande de JYH du 2026-11-17 : bouton plein écran à droite des boutons éditeur/aperçu ; mention « Version Windows JYH 2026 » dans À propos ; respect légal de l'auteur de MacDown (avis MIT conservés, non-affiliation).
+
+## Wave 9
+
+#### P021:A007 — Publication publique sur GitHub
+- **wave**: 9
+- **Depends on**: P020
+- **Target files**: .gitignore, .gitattributes, pnpm-workspace.yaml, scripts/ensure-electron.mjs, src/main/assets.js
+- **Status**: ✅
+- **Size**: S
+Dépôt `JYHemlin4812/WinDown` public (choix de JYH) ; fichiers issus de Mou exclus ; repli GitHub.css / Tomorrow+ ; clone propre vérifié.
