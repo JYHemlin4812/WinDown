@@ -144,6 +144,56 @@ test('Math : dollar simple seulement avec l’option', () => {
   assert.match(r('coûte $5_a_ et $6', on), /<em>a<\/em>/);
 });
 
+test('MathJax demandé seulement si le document peut contenir une formule', () => {
+  const math = (md, o) => renderMarkdown(md, { mathjax: true, ...o }).math;
+
+  // Aucune formule : MathJax n'a rien à traiter.
+  for (const md of [
+    '',
+    '# Titre\n\nDu **texte** et une [note](x.md).\n',
+    'Dossier C:\\Users\\Alice\\IA et prix de 5 $ ou 6 $.\n',
+    'Code en ligne `$$x$$` et `\\(x\\)`.\n',
+    '```latex\n$$x$$ \\begin{equation}\n```\n\n    \\[ bloc indenté \\]\n',
+  ]) {
+    assert.equal(math(md), false, JSON.stringify(md));
+  }
+
+  // Tout ce que MathJax traite dans la page, y compris hors de la règle Markdown de WinDown.
+  for (const md of [
+    'En ligne \\\\( x \\\\) ici\n',
+    '\\\\[\n x \\\\]\n',
+    '$$x$$\n',
+    '| a |\n|---|\n| $$x$$ |\n',
+    '> - $$x$$\n',
+    'Note[^1]\n\n[^1]: $$x$$\n',
+    '<div>$$x$$</div>\n',
+    '<div>\\(x\\)</div>\n',
+    '<div>&#36;&#36;x&#36;&#36;</div>\n',
+    '\\begin{equation}x\\end{equation}\n',
+    'Voir \\eqref{a} et \\ref{b}\n',
+    '<math><mn>1</mn></math>\n',
+    'Formule <math><mn>1</mn></math> en ligne\n',
+  ]) {
+    assert.equal(math(md), true, JSON.stringify(md));
+  }
+  assert.equal(math('---\ntitle: $$x$$\n---\n# T\n', { frontMatter: true }), true, 'front-matter affiché');
+  assert.equal(math('[TOC]\n\n# Titre `$$x$$`\n', { toc: true }), true, 'code d’un titre repris en texte dans la TOC');
+
+  // Un diagramme devient du texte visible avant le passage de MathJax : son code compte aussi.
+  const diagrams = { syntaxHighlighting: true, mermaid: true, graphviz: true };
+  const mermaidMath = '```mermaid\ngraph TD; A["$$x$$"]\n```\n';
+  assert.equal(math(mermaidMath, diagrams), true);
+  assert.equal(math('```gv\ndigraph { a [label="\\\\(x\\\\)"] }\n```\n', diagrams), true);
+  assert.equal(math('```mermaid\ngraph TD; A-->B\n```\n', diagrams), false);
+  assert.equal(math(mermaidMath, { ...diagrams, mermaid: false }), false, 'resté un bloc de code');
+
+  // Dollar simple : seulement avec l'option. Option MathJax désactivée : jamais.
+  assert.equal(math('prix $a$ ok'), false);
+  assert.equal(math('prix $a$ ok', { mathInlineDollar: true }), true);
+  assert.equal(math('un seul 5 $', { mathInlineDollar: true }), false);
+  assert.equal(math('$$x$$', { mathjax: false }), false);
+});
+
 test('Coloration syntaxique, numéros de ligne, accessoires', () => {
   const highlighter = (code, lang) =>
     Prism.languages[lang] ? Prism.highlight(code, Prism.languages[lang], lang) : null;

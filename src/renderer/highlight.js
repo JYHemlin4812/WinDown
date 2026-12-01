@@ -7,9 +7,21 @@
 require('./prism-pre.js');
 const Prism = require('prismjs');
 globalThis.Prism = Prism;
-require('../../dist/gen/prism-languages.js');
+
+let grammarsLoaded = false;
+
+/**
+ * Charge les grammaires au premier bloc de code seulement : les exécuter toutes ralentit l'ouverture
+ * d'une fenêtre. Elles restent chargées ensemble, car certaines en modifient d'autres.
+ */
+function loadGrammars() {
+  if (grammarsLoaded) return;
+  grammarsLoaded = true;
+  require('../../dist/gen/prism-languages.js');
+}
 
 function highlight(code, lang) {
+  loadGrammars();
   const grammar = Prism.languages[lang];
   if (!grammar) return null;
   return Prism.highlight(code, grammar, lang);

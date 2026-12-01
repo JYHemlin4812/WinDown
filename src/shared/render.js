@@ -352,6 +352,31 @@ function sourceLinesCoreRule(state) {
   }
 }
 
+const CODE_TOKENS = new Set(['fence', 'code_block', 'code_inline']);
+
+/** Texte et HTML brut que MathJax parcourra dans la page (il ignore <pre> et <code>). */
+function textSeenByMathJax(tokens) {
+  let s = '';
+  for (const t of tokens) {
+    if (t.children) s += textSeenByMathJax(t.children);
+    else if (!CODE_TOKENS.has(t.type)) s += t.content || '\n';
+  }
+  return s;
+}
+
+/**
+ * Le document peut-il contenir une formule ? Volontairement large : un faux positif ne coûte que
+ * le chargement de MathJax, un faux négatif laisserait une formule non affichée. Couvre aussi ce
+ * que MathJax traite sans la règle `wd_math` : environnements, références, MathML, HTML brut
+ * (où un délimiteur peut être écrit en entité, d'où le test des entités).
+ */
+function mayContainMath(text, inlineDollar) {
+  return (
+    /\\[([]|\$\$|\\begin\s*\{|\\(?:eq)?ref\s*\{|<(?:[\w-]+:)?math[\s/>]|&#|&(?:bsol|dollar|lpar|lsqb|lbrack);/i.test(text) ||
+    (inlineDollar && /\$[^$]+\$/.test(text))
+  );
+}
+
 /** Front-matter Jekyll : retourne { table, body } en conservant les numéros de ligne. */
 function extractFrontMatter(text) {
   const m = /^(?:﻿)?---[ \t]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/.exec(text); // asvs-ignore: RegExp.exec, aucune exécution de code.
@@ -429,6 +454,12 @@ function createMarkdown(o) {
   md.core.ruler.push('wd_lines', sourceLinesCoreRule);
   if (o.underline) md.core.ruler.after('inline', 'wd_underline', underlineCoreRule);
   if (o.quote) md.core.ruler.after('inline', 'wd_quote', quoteCoreRule);
+  if (o.mathjax) {
+    // En dernier : voit les notes, la table des matières et les textes déjà fusionnés.
+    md.core.ruler.push('wd_math_text', (state) => {
+      state.env.mathText = textSeenByMathJax(state.tokens);
+    });
+  }
 
   // Réécriture d'URL pour les images (aperçu : chemins relatifs et absolus).
   if (typeof o.rewriteUrl === 'function') {
@@ -459,10 +490,12 @@ function createMarkdown(o) {
 
     if (o.syntaxHighlighting && MERMAID_LANGS.has(lang) && o.mermaid) {
       env_flags.mermaid = true;
+      env_flags.diagramText += `${trimmed}\n`;
       return `<pre${level}><code class="language-mermaid">${escapeHtml(trimmed)}\n</code></pre>\n`;
     }
     if (o.syntaxHighlighting && GRAPHVIZ_LANGS.has(lang) && o.graphviz) {
       env_flags.graphviz = true;
+      env_flags.diagramText += `${trimmed}\n`;
       return `<pre${level}><code class="language-dot">${escapeHtml(trimmed)}\n</code></pre>\n`;
     }
     if (!lang || !o.syntaxHighlighting) {
@@ -494,10 +527,10 @@ function createMarkdown(o) {
   };
 
   let env_languages = new Set();
-  let env_flags = { mermaid: false, graphviz: false };
+  let env_flags = { mermaid: false, graphviz: false, diagramText: '' };
   md.__beginRender = () => {
     env_languages = new Set();
-    env_flags = { mermaid: false, graphviz: false };
+    env_flags = { mermaid: false, graphviz: false, diagramText: '' };
   };
   md.__endRender = () => ({ languages: [...env_languages].filter(Boolean), ...env_flags });
 
@@ -546,7 +579,10 @@ function renderMarkdown(text, options) {
     languages: info.languages,
     mermaid: info.mermaid,
     graphviz: info.graphviz,
-    math: !!o.mathjax,
+    // Les diagrammes deviennent du texte visible avant le passage de MathJax : leur code compte aussi.
+    math:
+      !!o.mathjax &&
+      mayContainMath(`${frontTable}\n${env.mathText || ''}\n${info.diagramText}`, o.mathInlineDollar),
   };
 }
 
