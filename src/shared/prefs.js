@@ -13,6 +13,8 @@ const DEFAULTS = Object.freeze({
   syncScrolling: true,
   editorOnRight: false,
   showWordCount: false,
+  openMaximized: true, // fenêtres maximisées (≠ plein écran)
+  defaultView: 'both', // both | editor | preview : vue de chaque nouvelle fenêtre
   wordCountType: 0, // 0 mots, 1 caractères, 2 caractères sans espaces
 
   // Markdown
@@ -67,13 +69,12 @@ const DEFAULTS = Object.freeze({
   // Fenêtre (état, pas dans les volets de préférences)
   toolbarVisible: true,
   splitRatio: 0.5,
-  editorPaneVisible: true,
-  previewPaneVisible: true,
   recentFiles: [],
 });
 
 const ENUMS = {
   language: ['auto', 'fr', 'en'],
+  defaultView: ['both', 'editor', 'preview'],
   htmlCodeBlockAccessory: ['none', 'language', 'custom'],
   wordCountType: [0, 1, 2],
   editorUnorderedListMarkerType: [0, 1, 2],

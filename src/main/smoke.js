@@ -452,6 +452,17 @@ async function run(ctx) {
     const fsOff = await waitFor(async () => !win.isFullScreen() && !(await evalIn(wc, () => document.querySelector('#toolbar button[data-cmd="fullscreen"]').classList.contains('on'))), 8000);
     check('bouton plein écran : à droite des boutons éditeur/aperçu, entre et sort du plein écran', order.join() === 'toggleEditor,togglePreview,fullscreen' && fsOn && fsOff, `${order.join()} on=${Boolean(fsOn)} off=${Boolean(fsOff)}`);
 
+    /* 11b''. Fenêtre maximisée (≠ plein écran) et affichage par défaut */
+    ctx.prefs.set({ defaultView: 'editor' });
+    const vw = ctx.createDocumentWindow();
+    await waitFor(() => evalIn(vw.win.webContents, () => window.windownApp && window.windownApp.debug().renderedCount >= 1), 20000);
+    const vwMax = await waitFor(() => vw.win.isMaximized(), 8000);
+    const vwFs = vw.win.isFullScreen();
+    const vwView = `${vw.view.editorVisible}/${vw.view.previewVisible}`;
+    vw.win.destroy();
+    ctx.prefs.set({ defaultView: 'both' });
+    check('nouvelle fenêtre : maximisée (pas en plein écran) et affichage par défaut « éditeur »', Boolean(vwMax) && !vwFs && vwView === 'true/false', `max=${Boolean(vwMax)} fs=${vwFs} vue=${vwView}`);
+
     /* 11c. Fichiers récents (menu) et zoom du texte */
     await sleep(150);
     const fileMenu = Menu.getApplicationMenu().items[0].submenu.items;

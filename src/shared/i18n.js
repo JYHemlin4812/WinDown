@@ -182,6 +182,11 @@ const fr = {
   'prefs.general.syncScroll': 'Synchroniser le défilement de la prévisualisation quand l’éditeur défile',
   'prefs.general.editorRight': 'Afficher l’éditeur à droite',
   'prefs.general.wordCount': 'Afficher le compteur de mots',
+  'prefs.general.openMaximized': 'Ouvrir les fenêtres maximisées (pleine page, sans plein écran)',
+  'prefs.general.defaultView': 'Affichage par défaut :',
+  'prefs.general.viewBoth': 'Éditeur et prévisualisation',
+  'prefs.general.viewEditor': 'Éditeur seul',
+  'prefs.general.viewPreview': 'Prévisualisation seule',
 
   'prefs.md.document': 'Formatage de document',
   'prefs.md.block': 'Formatage en bloc',
@@ -430,6 +435,11 @@ const en = {
   'prefs.general.syncScroll': 'Sync preview scrollbar when editor scrolls',
   'prefs.general.editorRight': 'Put editor on the right',
   'prefs.general.wordCount': 'Show word count',
+  'prefs.general.openMaximized': 'Open windows maximized (full page, not full screen)',
+  'prefs.general.defaultView': 'Default view:',
+  'prefs.general.viewBoth': 'Editor and preview',
+  'prefs.general.viewEditor': 'Editor only',
+  'prefs.general.viewPreview': 'Preview only',
 
   'prefs.md.document': 'Document formatting',
   'prefs.md.block': 'Block formatting',

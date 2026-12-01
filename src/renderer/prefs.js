@@ -94,6 +94,12 @@ function paneGeneral() {
       check('autoRender', 'prefs.general.autoRender'),
       check('syncScrolling', 'prefs.general.syncScroll'),
       check('editorOnRight', 'prefs.general.editorRight'),
+      check('openMaximized', 'prefs.general.openMaximized'),
+      select('defaultView', 'prefs.general.defaultView', [
+        ['both', t('prefs.general.viewBoth')],
+        ['editor', t('prefs.general.viewEditor')],
+        ['preview', t('prefs.general.viewPreview')],
+      ]),
       check('showWordCount', 'prefs.general.wordCount')
     ),
   ];

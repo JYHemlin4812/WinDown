@@ -165,8 +165,8 @@ function createDocumentWindow({ filePath = null, text = '', titleOverride = null
     rendererReady: false,
     titleOverride,
     view: {
-      editorVisible: prefs.get('editorPaneVisible'),
-      previewVisible: prefs.get('previewPaneVisible'),
+      editorVisible: prefs.get('defaultView') !== 'preview',
+      previewVisible: prefs.get('defaultView') !== 'editor',
       toolbarVisible: prefs.get('toolbarVisible'),
     },
   };
@@ -177,7 +177,10 @@ function createDocumentWindow({ filePath = null, text = '', titleOverride = null
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.webContents.on('page-title-updated', (e) => e.preventDefault());
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => {
+    if (prefs.get('openMaximized')) win.maximize();
+    win.show();
+  });
   win.on('focus', () => {
     lastFocusedDocId = win.id;
     rebuildMenu();

@@ -41,6 +41,16 @@ test('Préférences : sanitize rejette types et bornes invalides', () => {
   assert.deepEqual(sanitize(null), sanitize({}));
 });
 
+test('Préférences : fenêtre maximisée et affichage par défaut', () => {
+  assert.equal(DEFAULTS.openMaximized, true);
+  assert.equal(DEFAULTS.defaultView, 'both');
+  assert.equal(sanitize({ defaultView: 'editor' }).defaultView, 'editor');
+  assert.equal(sanitize({ defaultView: 'preview' }).defaultView, 'preview');
+  assert.equal(sanitize({ defaultView: 'autre' }).defaultView, 'both');
+  assert.equal(sanitize({ openMaximized: 'oui' }).openMaximized, true);
+  assert.equal(sanitize({ openMaximized: false }).openMaximized, false);
+});
+
 test('Préférences : options de rendu déduites', () => {
   const o = renderOptionsFromPrefs({ ...DEFAULTS, htmlSyntaxHighlighting: false, htmlLineNumbers: true, htmlCodeBlockAccessory: 'language' });
   assert.equal(o.lineNumbers, false, 'numéros de ligne seulement avec la coloration');
