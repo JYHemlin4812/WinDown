@@ -176,7 +176,8 @@ function createDocumentWindow({ filePath = null, text = '', titleOverride = null
 
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
-  win.webContents.on('page-title-updated', (e) => e.preventDefault());
+  // Sur la fenêtre, pas sur webContents : seul cet événement empêche le <title> de la page d'écraser le titre.
+  win.on('page-title-updated', (e) => e.preventDefault());
   win.once('ready-to-show', () => {
     if (prefs.get('openMaximized')) win.maximize();
     win.show();
@@ -467,6 +468,8 @@ function rebuildMenu() {
       save: withDoc((s) => saveDocument(s, false)),
       saveAs: withDoc((s) => saveDocument(s, true)),
       revert: withDoc(revertDocument),
+      copyFileName: withDoc((s) => s.filePath && clipboard.writeText(path.basename(s.filePath))),
+      copyFilePath: withDoc((s) => s.filePath && clipboard.writeText(s.filePath)),
       exportHtml: () => actions.command('exportHtml'),
       exportPdf: () => actions.command('exportPdf'),
       print: () => actions.command('print'),
@@ -492,6 +495,7 @@ function rebuildMenu() {
     const template = buildMenuTemplate({
       t,
       recent: prefs.get('recentFiles'),
+      hasFile: Boolean(st && st.filePath),
       view,
       devTools: !app.isPackaged,
       actions,

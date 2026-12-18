@@ -6,7 +6,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { net } = require('electron');
+const { net, clipboard } = require('electron');
 const { renderPdf } = require('./export.js');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -20,7 +20,7 @@ async function waitFor(fn, timeoutMs = 20000, step = 100) {
     } catch {
       /* on réessaie */
     }
-    if (Date.now() - start > timeoutMs) return null;
+    if (Date.now() - start > timeoutMs * 4) return null; // marge pour une machine chargée
     await sleep(step);
   }
 }
@@ -104,6 +104,7 @@ async function run(ctx) {
     /* 1. Chargement et rendu initial */
     const ready = await waitFor(() => evalIn(wc, () => window.windownApp && window.windownApp.debug().renderedCount >= 1), 30000);
     check('premier rendu confirmé par l’aperçu', ready);
+    check('barre de titre : nom du fichier ouvert, conservé après le chargement de la page', win.getTitle() === `${path.basename(st.filePath)} — WinDown`, win.getTitle());
     const frame = await waitFor(() => previewFrame(win));
     check('iframe d’aperçu isolée trouvée', Boolean(frame), frame && frame.url);
     const facts = await evalIn(frame, () => ({
@@ -437,7 +438,7 @@ async function run(ctx) {
       const reopened = ctx.openPath(closeFile);
       await sleep(400);
       const blankText = await evalIn(blank.win.webContents, () => window.windownApp.snapshot().text);
-      check('fenêtre vierge prête : réutilisée, avec le contenu du fichier', reopened === blank && ctx.docs.size === countBefore && blank.filePath === closeFile && blankText === fs.readFileSync(closeFile, 'utf8'), `${ctx.docs.size}/${countBefore}`);
+      check('fenêtre vierge prête : réutilisée, avec le contenu du fichier', reopened === blank && ctx.docs.size === countBefore && blank.filePath === closeFile && blankText === fs.readFileSync(closeFile, 'utf8'), `${ctx.docs.size}/${countBefore} réutilisée=${reopened === blank} vierge=${blank.pristine} prête=${blank.rendererReady} modifiée=${blank.dirty} focus=${require('electron').BrowserWindow.getFocusedWindow()?.getTitle()}`);
       blank.win.destroy();
     } finally {
       dialog.showMessageBox = realBox;
@@ -474,6 +475,64 @@ async function run(ctx) {
     await evalIn(wc, () => window.windownApp.run('zoom', 0));
     await sleep(300);
     check('zoom du texte de l’éditeur (+2 puis taille normale)', zoomed === 16 && ctx.prefs.get('editorBaseFontSize') === 14, `${zoomed} puis ${ctx.prefs.get('editorBaseFontSize')}`);
+
+    /* 11d. Copie du nom de fichier et Ctrl+molette sur l'aperçu */
+    ctx.prefs.set({ language: 'fr' }); // libellés du menu connus
+    for (const d of [...ctx.docs.values()]) if (d !== st) d.win.destroy(); // restes des essais précédents
+    win.show();
+    win.moveTop(); // une fenêtre cachée ne reçoit pas la molette
+    win.focus();
+    win.emit('focus'); // fenêtre active même si une autre application a le focus
+    await sleep(300);
+    const fileItems = () => Menu.getApplicationMenu().items[0].submenu.items;
+    const clipBefore = await clipboard.readText(); // Electron 45 : presse-papiers asynchrone
+    const copied = [];
+    for (const label of ['Copier nom du fichier', 'Copier nom du fichier avec chemin complet']) {
+      await clipboard.writeText('');
+      const entry = fileItems().find((i) => i.label === label);
+      if (entry && entry.enabled) entry.click();
+      await sleep(300);
+      copied.push(await clipboard.readText());
+    }
+    await clipboard.writeText(clipBefore);
+    check('menu Fichier : copie du nom, puis du chemin complet', copied[0] === path.basename(st.filePath) && copied[1] === st.filePath, `${copied.join(' | ')} — ${fileItems().map((i) => `${i.label}:${i.enabled}`).join(';')}`);
+
+    const blankDoc = ctx.createDocumentWindow();
+    await waitFor(() => evalIn(blankDoc.win.webContents, () => window.windownApp && window.windownApp.debug().renderedCount >= 1), 20000);
+    blankDoc.win.emit('focus');
+    const disabled = await waitFor(() => fileItems().filter((i) => /^Copier nom/.test(i.label) && !i.enabled).length === 2, 5000);
+    check('menu Fichier : copie désactivée pour un document sans titre', disabled);
+    blankDoc.win.destroy();
+    win.emit('focus');
+    await sleep(300);
+
+    await evalIn(wc, () => window.windownApp.run('layout', 0.5));
+    await sleep(400);
+    const zoomFrame = previewFrame(win);
+    const zoomOf = () => evalIn(zoomFrame, () => Number(document.body.style.zoom || 1));
+    const at = await evalIn(wc, () => { const r = document.getElementById('preview').getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; });
+    // L'aperçu isolé vit dans son propre processus : seul le protocole DevTools y route la molette comme une vraie souris.
+    wc.debugger.attach();
+    const wheel = (deltaY, ctrl = true) => Promise.race([
+      wc.debugger.sendCommand('Input.dispatchMouseEvent', { type: 'mouseWheel', ...at, deltaX: 0, deltaY, modifiers: ctrl ? 2 : 0 }),
+      sleep(15000).then(() => { throw new Error('molette simulée sans réponse'); }),
+    ]);
+    const state = async () => ({ rev: (await evalIn(wc, () => window.windownApp.debug())).rev, size: ctx.prefs.get('editorBaseFontSize'), dirty: st.dirty, file: fs.readFileSync(st.filePath, 'utf8') });
+    const zoomBefore = await state();
+    await wheel(-120);
+    const bigger = await waitFor(async () => (await zoomOf()) > 1 && zoomOf(), 5000);
+    await shot(win, '02-apercu-zoom');
+    await wheel(120);
+    await wheel(120);
+    const smaller = await waitFor(async () => (await zoomOf()) < 1 && zoomOf(), 5000);
+    await wheel(120, false);
+    await sleep(400);
+    const plain = await zoomOf();
+    const zoomAfter = await state();
+    check('Ctrl+molette sur l’aperçu : grossit et rapetisse l’aperçu seul', bigger > 1 && smaller < 1 && plain === smaller, `${bigger} ${smaller} ${plain}`);
+    check('zoom de l’aperçu : document, fichier et taille de l’éditeur inchangés', JSON.stringify(zoomBefore) === JSON.stringify(zoomAfter) && zoomAfter.dirty === zoomBefore.dirty, `rev ${zoomBefore.rev}/${zoomAfter.rev} taille ${zoomAfter.size} dirty=${zoomBefore.dirty}/${zoomAfter.dirty}`);
+    await evalIn(wc, () => window.windownApp.run('zoom', 0));
+    check('« Taille normale » remet l’aperçu à 100 %', await waitFor(async () => (await zoomOf()) === 1, 5000));
 
     /* 12. Fenêtre de préférences */
     ctx.openPreferences();

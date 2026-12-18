@@ -6,7 +6,7 @@ const path = require('node:path');
  * combinaisons avec Alt sont évitées car Ctrl+Alt = AltGr sur les claviers
  * canadiens-français et internationaux.
  *
- * ctx = { t, recent, view: {editorVisible, previewVisible, toolbarVisible}, devTools, actions }
+ * ctx = { t, recent, hasFile, view: {editorVisible, previewVisible, toolbarVisible}, devTools, actions }
  * Les commandes de mise en forme sont envoyées au renderer de la fenêtre active.
  */
 function buildMenuTemplate(ctx) {
@@ -37,6 +37,9 @@ function buildMenuTemplate(ctx) {
       item(t('menu.save'), 'CmdOrCtrl+S', actions.save),
       item(t('menu.saveAs'), 'CmdOrCtrl+Shift+S', actions.saveAs),
       item(t('menu.revert'), null, actions.revert),
+      { type: 'separator' },
+      item(t('menu.copyName'), null, actions.copyFileName, { enabled: Boolean(ctx.hasFile) }),
+      item(t('menu.copyPath'), null, actions.copyFilePath, { enabled: Boolean(ctx.hasFile) }),
       { type: 'separator' },
       {
         label: t('menu.export'),

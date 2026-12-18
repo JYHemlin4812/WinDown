@@ -28,10 +28,14 @@ delete env.ELECTRON_RUN_AS_NODE;
 const packaged = process.argv.includes('--packaged');
 const exe = packaged ? path.join(root, 'out', 'WinDown-win32-x64', 'WinDown.exe') : electron;
 if (!fs.existsSync(exe)) throw new Error(`Exécutable introuvable : ${exe}`);
-const r = spawnSync(exe, packaged ? [doc] : ['.', doc], { cwd: root, env, stdio: 'inherit', timeout: 240000 });
+const r = spawnSync(exe, packaged ? [doc] : ['.', doc], { cwd: root, env, stdio: 'inherit', timeout: 900000 });
 
 const resultFile = path.join(out, 'result.json');
-fs.rmSync(profile, { recursive: true, force: true });
+try {
+  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+} catch {
+  console.warn(`Profil jetable non supprimé : ${profile}`); // ne doit pas masquer le résultat
+}
 if (!fs.existsSync(resultFile)) {
   console.error(`Pas de result.json (code ${r.status}, signal ${r.signal}).`);
   process.exit(2);

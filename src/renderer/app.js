@@ -408,6 +408,7 @@ async function main() {
       case 'zoom': {
         const size = arg === 0 ? init.defaults.editorBaseFontSize : clamp(prefs.editorBaseFontSize + arg, 8, 48);
         api.setPrefs({ editorBaseFontSize: size });
+        if (arg === 0) preview.setZoom(1); // « Taille normale » remet aussi l'aperçu à 100 %
         break;
       }
       case 'fullscreen':

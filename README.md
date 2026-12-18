@@ -50,9 +50,12 @@ Les combinaisons Ctrl+Alt de MacDown sont évitées (Ctrl+Alt = AltGr sur les cl
 | Masquer l'aperçu / l'éditeur / la barre | Ctrl+Maj+H / Ctrl+Maj+E / Ctrl+Maj+T |
 | Mise en page 1:1 | Ctrl+Maj+0 |
 | Copier le HTML | Ctrl+Maj+C |
+| Zoom de l'aperçu (pointeur sur l'aperçu) | Ctrl+molette |
+| Taille du texte (pointeur sur l'éditeur) | Ctrl+molette |
 | Préférences, aide | Ctrl+, , F1 |
 
-Exporter en HTML ou en PDF n'a pas de raccourci (menu Fichier > Exporter).
+Exporter en HTML ou en PDF n'a pas de raccourci (menu Fichier > Exporter). Le même menu offre « Copier nom du fichier »
+et « Copier nom du fichier avec chemin complet ».
 
 ## Écarts connus avec MacDown
 

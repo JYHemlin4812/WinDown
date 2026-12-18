@@ -209,6 +209,8 @@ Aides à la saisie : continuation des listes et des citations, numérotation aut
 | Générer l'aperçu | Ctrl+R |
 | Masquer aperçu / éditeur | Ctrl+Maj+H, Ctrl+Maj+E |
 | Copier le HTML | Ctrl+Maj+C |
+| Zoom de l'aperçu (pointeur sur l'aperçu) | Ctrl+molette |
+| Taille du texte (pointeur sur l'éditeur) | Ctrl+molette |
 
 Bonne écriture !
 
