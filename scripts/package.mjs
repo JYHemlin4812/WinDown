@@ -12,6 +12,8 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const KEEP = /^\/(package\.json|src$|src\/(main|preload|shared)(\/|$)|resources(\/|$)|dist(\/|$))/;
 
 const out = path.join(root, 'out');
+// --zip = paquet destiné à être diffusé : le code d'essai n'y entre pas.
+const release = process.argv.includes('--zip');
 const appPaths = await packager({
   dir: root,
   out,
@@ -25,7 +27,7 @@ const appPaths = await packager({
   appVersion: pkg.version,
   appCopyright: 'WinDown Version Windows JYH 2026 — inspiré de MacDown © 2014 Tzu-ping Chung (MIT)',
   win32metadata: { FileDescription: 'WinDown — Version Windows JYH 2026', ProductName: 'WinDown', OriginalFilename: 'WinDown.exe', CompanyName: 'JYH' },
-  ignore: (p) => p !== '' && !KEEP.test(p),
+  ignore: (p) => p !== '' && (!KEEP.test(p) || (release && p === '/src/main/smoke.js')),
   quiet: false,
 });
 const dir = appPaths[0];
@@ -36,7 +38,7 @@ const exe = path.join(dir, 'WinDown.exe');
 console.log('Application :', exe, `${(fs.statSync(exe).size / 1048576).toFixed(0)} Mo`);
 
 // Archive .zip seulement sur demande : `pnpm package -- --zip` (≈ 370 Mo : c'est la taille d'Electron).
-if (!process.argv.includes('--zip')) process.exit(0);
+if (!release) process.exit(0);
 const zip = path.join(out, `WinDown-${pkg.version}-win32-x64.zip`);
 fs.rmSync(zip, { force: true });
 // bsdtar (livré avec Windows 10+) écrit directement un .zip ; Compress-Archive n'est pas toujours disponible.

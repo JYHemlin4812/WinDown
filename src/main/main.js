@@ -924,7 +924,8 @@ if (!ISOLATED && !app.requestSingleInstanceLock()) {
     if (files.length) files.forEach(openPath);
     else if (prefs.get('ensureOpenDocument') || process.env.WINDOWN_SMOKE_OUT) createDocumentWindow();
 
-    if (process.env.WINDOWN_SMOKE_OUT) {
+    // smoke.js est absent des paquets diffusés (scripts/package.mjs --zip).
+    if (process.env.WINDOWN_SMOKE_OUT && fs.existsSync(path.join(__dirname, 'smoke.js'))) {
       require('./smoke.js').run({
         docs,
         prefs,
